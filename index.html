@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ethereal Lily Garden</title>
+    <style>
+        :root {
+            --sky: #0a0a1a;
+            --lily-white: #ffffff;
+            --lily-pink: #ffb7c5;
+            --glow: rgba(255, 183, 197, 0.4);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #050510, #1a0b2e);
+            touch-action: none; /* Prevents weird mobile zooming */
+        }
+
+        /* Starry Backdrop */
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: twinkle 3s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Title UI */
+        .overlay {
+            position: absolute;
+            top: 15%;
+            width: 100%;
+            text-align: center;
+            color: white;
+            z-index: 10;
+            pointer-events: none;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        h1 {
+            font-weight: 200;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px var(--lily-pink);
+            margin: 0;
+        }
+
+        /* Lily Construction */
+        .lily {
+            position: absolute;
+            bottom: 0;
+            transform-origin: bottom;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: sway 5s ease-in-out infinite alternate;
+        }
+
+        .stem {
+            width: 2px;
+            height: 0;
+            background: linear-gradient(to top, #0d1a0b, #3a5a34);
+            transition: height 2.5s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        .lily-head {
+            position: absolute;
+            transform: scale(0);
+            transition: transform 1.5s 1s cubic-bezier(0.17, 0.67, 0.5, 1.5);
+        }
+
+        .petal {
+            position: absolute;
+            width: 15px;
+            height: 50px;
+            bottom: 0;
+            left: -7.5px;
+            border-radius: 100% 0 100% 0; /* Lily point */
+            transform-origin: bottom center;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Animations */
+        @keyframes sway {
+            from { transform: rotate(-1.5deg); }
+            to { transform: rotate(1.5deg); }
+        }
+
+        .heart {
+            position: absolute;
+            color: #ff4d6d;
+            pointer-events: none;
+            animation: floatUp 2s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            to { transform: translateY(-100px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay">
+        <h1>Happy Valentine's Day Stinki <3 </h1>
+        <p style="opacity: 0.5;">Tap to plant (once again.. happy valentine daaaay. iloveeeeeeeyouuuuu and im sorry it not that much but here you areee!)</p>
+    </div>
+
+    <script>
+        // 1. Create Stars
+        for (let i = 0; i < 60; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = Math.random() * 2 + 'px';
+            star.style.height = star.style.width;
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            document.body.appendChild(star);
+        }
+
+        // 2. Interaction Logic
+        const colors = [
+            'linear-gradient(to top, #ffffff, #d1f7ff)', // White
+            'linear-gradient(to top, #ffb7c5, #ff4d6d)', // Pink
+            'linear-gradient(to top, #ffe066, #ff8c00)'  // Gold
+        ];
+
+        function createLily(x, y) {
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const lily = document.createElement('div');
+            lily.className = 'lily';
+            lily.style.left = x + 'px';
+
+            const stem = document.createElement('div');
+            stem.className = 'stem';
+
+            const head = document.createElement('div');
+            head.className = 'lily-head';
+
+            for (let i = 0; i < 6; i++) {
+                const p = document.createElement('div');
+                p.className = 'petal';
+                p.style.background = color;
+                p.style.transform = `rotate(${i * 60}deg) rotateX(40deg)`;
+                head.appendChild(p);
+            }
+
+            lily.appendChild(head);
+            lily.appendChild(stem);
+            document.body.appendChild(lily);
+
+            const height = window.innerHeight - y;
+            setTimeout(() => {
+                stem.style.height = height + 'px';
+                head.style.bottom = height + 'px';
+                head.style.transform = 'scale(1.2)';
+            }, 50);
+
+            // Pop hearts
+            const h = document.createElement('div');
+            h.className = 'heart';
+            h.innerHTML = '❤';
+            h.style.left = x + 'px';
+            h.style.top = y + 'px';
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 2000);
+        }
+
+        // Mobile & Desktop listener
+        window.addEventListener('touchstart', (e) => {
+            createLily(e.touches[0].clientX, e.touches[0].clientY);
+        });
+        window.addEventListener('mousedown', (e) => {
+            createLily(e.clientX, e.clientY);
+        });
+    </script>
+</body>
+</html>
